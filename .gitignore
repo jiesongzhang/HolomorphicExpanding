@@ -1,0 +1,11 @@
+# Lake dependencies, build products and local package overrides
+/.lake/
+*.olean
+*.ilean
+*.olean.*
+*.ilean.*
+
+# Local editor and operating system files
+/.vscode/
+.DS_Store
+Thumbs.db
