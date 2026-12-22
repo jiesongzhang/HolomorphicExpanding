@@ -1,11 +1,14 @@
 import HolomorphicExpanding
 import Lean.Util.CollectAxioms
 
-/-!
-# Verification of the reduction in Theorem A
+import Lean.Util.FoldConsts
 
-Run `lake env lean Audit.lean` after `lake build`. The two classical results
-are arguments of the theorem. Inspect their types separately from the axioms.
+/-!
+# Verification of the reduction of Theorem A
+
+Run `lake env lean Audit.lean` after `lake build`. The type tests track the
+mathematical inputs. The axiom audit checks the declarations used in the proof.
+A separate test checks that the main proof actually reaches the key results.
 -/
 
 open HolomorphicExpanding
@@ -14,21 +17,36 @@ open scoped Manifold ContDiff
 set_option autoImplicit false
 
 #print HolomorphicExpanding.TheoremA
-#print HolomorphicExpanding.ShubFranksGromov
-#print HolomorphicExpanding.BochnerMontgomery
+#print HolomorphicExpanding.AffineRealization
+#print HolomorphicExpanding.LiftGeometry.DeckFacts
+#print HolomorphicExpanding.AffineData
+#check HolomorphicExpanding.theoremA_of_realization
 #check HolomorphicExpanding.theoremA
 #check HolomorphicExpanding.classification_of_model
-#check HolomorphicExpanding.TopModel.upgrade
+#check HolomorphicExpanding.Expanding.fundamentalGroup
+#check HolomorphicExpanding.regularOrbit
+#check OMA.solution
 
--- A change that adds an extra hypothesis to theoremA must fail this test.
-example (d : ℕ) : ShubFranksGromov d → BochnerMontgomery d → TheoremA d :=
-  HolomorphicExpanding.theoremA d
+example (d : ℕ) : AffineRealization d → TheoremA d := theoremA_of_realization d
+example (d : ℕ) : ShubFranksGromov d → TheoremA d := theoremA d
+
+example {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
+    [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
+    [ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X] [IsManifold (RI d) ∞ X]
+    {f : X → X} (D : TopModel d f) :
+    MDifferentiable (CI d) (CI d) f → Expanding d f → Nonempty (Classification d f) :=
+  classification_of_model D
+
+example {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
+    [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X]
+    [IsManifold (RI d) ∞ X] {f : X → X} (hf : Expanding d f) (x : X) :
+    Group.IsVirtuallyNilpotent (FundamentalGroup X x) ∧
+    IsMulTorsionFree (FundamentalGroup X x) := hf.fundamentalGroup x
 
 namespace HolomorphicExpanding.Audit
 
 /-- On the atlas pulled back by q, left translations and their inverses
-are holomorphic as soon as we are given the real model. This test uses
-neither of the two external theorems. -/
+are holomorphic as soon as we are given the real model. The only input beyond the hypotheses on f is the given model. -/
 theorem translations {d : ℕ} {X : Type}
     [TopologicalSpace X] [ChartedSpace (Coord d) X]
     [IsManifold (RI d) ∞ X] [IsManifold (CI d) 1 X] {f : X → X}
@@ -37,21 +55,29 @@ theorem translations {d : ℕ} {X : Type}
     letI := liftedAtlas (Coord d) D.covering.isLocalHomeomorph
     ∀ g : D.G, MDifferentiable (CI d) (CI d) (fun z => g * z) ∧
                MDifferentiable (CI d) (CI d) (fun z => g⁻¹ * z) := by
-  letI := liftedAtlas (Coord d) D.covering.isLocalHomeomorph
+  let := liftedAtlas (Coord d) D.covering.isLocalHomeomorph
   have H := D.upgrade hfC hf
   exact fun g => ⟨H.left g, H.left g⁻¹⟩
 
 end HolomorphicExpanding.Audit
 
-#print axioms HolomorphicExpanding.theoremA
-#print axioms HolomorphicExpanding.TopModel.upgrade
-#print axioms HolomorphicExpanding.Audit.translations
+#print axioms HolomorphicExpanding.theoremA_of_realization
+#print axioms HolomorphicExpanding.classification_of_model
+#print axioms HolomorphicExpanding.Expanding.fundamentalGroup
+#print axioms HolomorphicExpanding.regularOrbit
+#print axioms OMA.solution
 
--- Make the audit fail on any unapproved axiom, including sorryAx.
+-- Fail on any additional axiom, including a proof placeholder.
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let targets := [
+    ``OMA.solution,
+    ``TauCeti.UniversalCover.isCoveringMap,
+    ``TauCeti.UniversalCover.simplyConnectedSpace,
+    ``HolomorphicExpanding.theoremA_of_realization,
+    ``HolomorphicExpanding.shubFranksGromov_of_realization,
     ``HolomorphicExpanding.theoremA,
+    ``HolomorphicExpanding.classification_of_affineData,
     ``HolomorphicExpanding.classification_of_model,
     ``HolomorphicExpanding.TopModel.upgrade,
     ``HolomorphicExpanding.Audit.translations,
@@ -59,9 +85,79 @@ run_cmd do
     ``HolomorphicExpanding.dense_gammaInfinity,
     ``HolomorphicExpanding.holomorphic_limit,
     ``HolomorphicExpanding.Expanding.transport,
-    ``HolomorphicExpanding.smooth_orbit]
+    ``HolomorphicExpanding.regularOrbit,
+    ``HolomorphicExpanding.regularTranslations,
+    ``HolomorphicExpanding.smoothOrbitAtOne,
+    ``HolomorphicExpanding.realSmooth,
+    ``HolomorphicExpanding.localInverse_holAverage,
+    ``HolomorphicExpanding.smoothAverage_one,
+    ``HolomorphicExpanding.Expanding.covering,
+    ``HolomorphicExpanding.existsUniversalCover,
+    ``HolomorphicExpanding.covering_lift_homeomorph,
+    ``HolomorphicExpanding.Expanding.lengthExpansion,
+    ``HolomorphicExpanding.riem_lt_iff,
+    ``HolomorphicExpanding.Expanding.onUniversalCover,
+    ``HolomorphicExpanding.CoverGeometry.toLiftGeometry,
+    ``HolomorphicExpanding.Expanding.liftGeometry,
+    ``HolomorphicExpanding.LiftGeometry.polynomialGrowth,
+    ``HolomorphicExpanding.franksGrowth,
+    ``HolomorphicExpanding.LiftGeometry.virtuallyNilpotent,
+    ``HolomorphicExpanding.LiftGeometry.deckEquivPiOne,
+    ``HolomorphicExpanding.LiftGeometry.virtuallyNilpotent_pi1,
+    ``HolomorphicExpanding.existsInvariantCore,
+    ``HolomorphicExpanding.LiftGeometry.finiteIndex,
+    ``HolomorphicExpanding.LiftGeometry.not_isConj_iterates,
+    ``HolomorphicExpanding.finiteTorsionClasses,
+    ``HolomorphicExpanding.torsionQuotient,
+    ``HolomorphicExpanding.torsionCoset,
+    ``HolomorphicExpanding.torsionPower,
+    ``HolomorphicExpanding.LiftGeometry.torsionFree,
+    ``HolomorphicExpanding.LiftGeometry.deckFacts,
+    ``HolomorphicExpanding.Expanding.fundamentalGroup,
+    ``HolomorphicExpanding.shubBoundedLimit,
+    ``HolomorphicExpanding.shubSemiconjOfAction,
+    ``HolomorphicExpanding.AffineData.properSemiconjugacy,
+    ``HolomorphicExpanding.AffineData.ontoSemiconjugacy,
+    ``HolomorphicExpanding.AffineData.injectiveSemiconjugacy,
+    ``HolomorphicExpanding.AffineData.conjugacy,
+    ``HolomorphicExpanding.AffineData.fixedPoint,
+    ``HolomorphicExpanding.AffineData.recenter,
+    ``HolomorphicExpanding.AffineData.normalizedConjugacy,
+    ``HolomorphicExpanding.AffineData.contracts,
+    ``HolomorphicExpanding.AffineData.lattice,
+    ``HolomorphicExpanding.AffineData.model,
+    ``HolomorphicExpanding.powers_of_log,
+    ``HolomorphicExpanding.powers_of_unipotent]
   for decl in targets do
     for ax in (← Lean.collectAxioms decl) do
       unless allowed.contains ax do
         throwError "{decl} depends on unexpected axiom {ax}"
   Lean.logInfo m!"Axiom audit passed for {targets.length} declarations."
+
+-- Follow proof terms inside this project. A mere import does not count.
+private partial def proofDependencies (env : Lean.Environment) (n : Lean.Name)
+    (seen : Lean.NameSet) : Lean.NameSet := Id.run do
+  if seen.contains n then return seen
+  let mut result := seen.insert n
+  if !(`HolomorphicExpanding).isPrefixOf n then return result
+  let some info := env.find? n | return result
+  let some value := info.value? (allowOpaque := true) | return result
+  for c in value.getUsedConstants do
+    result := proofDependencies env c result
+  return result
+
+run_cmd do
+  let deps := proofDependencies (← Lean.getEnv) ``HolomorphicExpanding.theoremA_of_realization {}
+  let required := [
+    ``OMA.solution,
+    ``HolomorphicExpanding.existsUniversalCover,
+    ``HolomorphicExpanding.Expanding.onUniversalCover,
+    ``HolomorphicExpanding.finiteTorsionClasses,
+    ``HolomorphicExpanding.AffineData.injectiveSemiconjugacy,
+    ``HolomorphicExpanding.AffineData.recenter,
+    ``HolomorphicExpanding.AffineData.contracts,
+    ``HolomorphicExpanding.regularOrbit]
+  for n in required do
+    unless deps.contains n do
+      throwError "Missing proof dependency {n}"
+  Lean.logInfo m!"Proof dependency check passed for {required.length} results."

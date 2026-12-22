@@ -1,0 +1,105 @@
+$ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+$ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+Mathlib
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+$ lake build
+Build completed successfully (7744 jobs).
+
+$ lake env lean Audit.lean
+def HolomorphicExpanding.TheoremA : ℕ → Prop :=
+fun d =>
+  ∀ (X : Type) [inst : TopologicalSpace X] [T2Space X] [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
+    [inst_5 : ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X] [inst_7 : IsManifold (RI d) ∞ X] (f : X → X),
+    MDiff f → Expanding d f → Nonempty (Classification d f)
+def HolomorphicExpanding.AffineRealization : ℕ → Prop :=
+fun d =>
+  ∀ (X : Type) [inst : TopologicalSpace X] [T2Space X] [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
+    [inst_5 : ChartedSpace (Coord d) X] [inst_6 : IsManifold (RI d) ∞ X] (f : X → X),
+    Expanding d f → ∀ (D : LiftGeometry f), D.DeckFacts → Nonempty (AffineData d D)
+structure HolomorphicExpanding.LiftGeometry.DeckFacts {X : Type} [TopologicalSpace X] {f : X → X} (D : LiftGeometry f) :
+  Prop
+number of parameters: 4
+fields:
+  HolomorphicExpanding.LiftGeometry.DeckFacts.fg : Group.FG D.Deck
+  HolomorphicExpanding.LiftGeometry.DeckFacts.virtuallyNilpotent : Group.IsVirtuallyNilpotent D.Deck
+  HolomorphicExpanding.LiftGeometry.DeckFacts.torsionFree : IsMulTorsionFree D.Deck
+  HolomorphicExpanding.LiftGeometry.DeckFacts.injective : Function.Injective ⇑D.φ
+  HolomorphicExpanding.LiftGeometry.DeckFacts.finiteIndex : D.φ.range.FiniteIndex
+  HolomorphicExpanding.LiftGeometry.DeckFacts.invariantCore : ∃ N,
+      N.Normal ∧ N.FiniteIndex ∧ Group.FG ↥N ∧ Group.IsNilpotent ↥N ∧ ∀ (ψ : D.Deck →* D.Deck), N ≤ Subgroup.comap ψ N
+  HolomorphicExpanding.LiftGeometry.DeckFacts.noPeriodicClass : ∀ (g : D.Deck),
+      g ≠ 1 → ∀ (m n : ℕ), m ≠ n → ¬IsConj ((⇑D.φ)^[m] g) ((⇑D.φ)^[n] g)
+constructor:
+  HolomorphicExpanding.LiftGeometry.DeckFacts.mk {X : Type} [TopologicalSpace X] {f : X → X} {D : LiftGeometry f}
+    (fg : Group.FG D.Deck) (virtuallyNilpotent : Group.IsVirtuallyNilpotent D.Deck)
+    (torsionFree : IsMulTorsionFree D.Deck) (injective : Function.Injective ⇑D.φ) (finiteIndex : D.φ.range.FiniteIndex)
+    (invariantCore :
+      ∃ N,
+        N.Normal ∧
+          N.FiniteIndex ∧ Group.FG ↥N ∧ Group.IsNilpotent ↥N ∧ ∀ (ψ : D.Deck →* D.Deck), N ≤ Subgroup.comap ψ N)
+    (noPeriodicClass : ∀ (g : D.Deck), g ≠ 1 → ∀ (m n : ℕ), m ≠ n → ¬IsConj ((⇑D.φ)^[m] g) ((⇑D.φ)^[n] g)) : D.DeckFacts
+structure HolomorphicExpanding.AffineData (d : ℕ) {X : Type} [TopologicalSpace X] {f : X → X} (D : LiftGeometry f) :
+  Type 1
+number of parameters: 5
+fields:
+  HolomorphicExpanding.AffineData.G : Type
+  HolomorphicExpanding.AffineData.groupG : Group self.G
+  HolomorphicExpanding.AffineData.topG : TopologicalSpace self.G
+  HolomorphicExpanding.AffineData.t2 : T2Space self.G
+  HolomorphicExpanding.AffineData.countable : SecondCountableTopology self.G
+  HolomorphicExpanding.AffineData.nilpotent : Group.IsNilpotent self.G
+  HolomorphicExpanding.AffineData.sc : SimplyConnectedSpace self.G
+  HolomorphicExpanding.AffineData.realLie : HasLieAtlas d self.G
+  HolomorphicExpanding.AffineData.act : MulAction D.Deck self.G
+  HolomorphicExpanding.AffineData.pd : ProperlyDiscontinuousSMul D.Deck self.G
+  HolomorphicExpanding.AffineData.cont : ∀ (γ : D.Deck), Continuous fun z => γ • z
+  HolomorphicExpanding.AffineData.K : Set self.G
+  HolomorphicExpanding.AffineData.compact : IsCompact self.K
+  HolomorphicExpanding.AffineData.cover : ∀ (z : self.G), ∃ γ, ∃ y ∈ self.K, γ • y = z
+  HolomorphicExpanding.AffineData.linear : D.Deck → self.G ≃* self.G
+  HolomorphicExpanding.AffineData.finite : (Set.range self.linear).Finite
+  HolomorphicExpanding.AffineData.affine : ∀ (γ : D.Deck) (z : self.G), γ • z = γ • 1 * (self.linear γ) z
+  HolomorphicExpanding.AffineData.A : self.G ≃* self.G
+  HolomorphicExpanding.AffineData.continuousA : Continuous ⇑self.A
+  HolomorphicExpanding.AffineData.continuousInv : Continuous ⇑self.A.symm
+  HolomorphicExpanding.AffineData.powers : ∀ (K : Set self.G),
+      IsCompact K → ∀ (x : self.G), (∀ (n : ℕ), x ^ n ∈ K) → x = 1
+  HolomorphicExpanding.AffineData.t : self.G
+  HolomorphicExpanding.AffineData.twist : ∀ (γ : D.Deck) (z : self.G),
+      self.t * self.A (γ • z) = D.φ γ • (self.t * self.A z)
+constructor:
+  HolomorphicExpanding.AffineData.mk {d : ℕ} {X : Type} [TopologicalSpace X] {f : X → X} {D : LiftGeometry f} (G : Type)
+    [groupG : Group G] [topG : TopologicalSpace G] [t2 : T2Space G] [countable : SecondCountableTopology G]
+    [nilpotent : Group.IsNilpotent G] [sc : SimplyConnectedSpace G] (realLie : HasLieAtlas d G)
+    [act : MulAction D.Deck G] [pd : ProperlyDiscontinuousSMul D.Deck G]
+    (cont : ∀ (γ : D.Deck), Continuous fun z => γ • z) (K : Set G) (compact : IsCompact K)
+    (cover : ∀ (z : G), ∃ γ, ∃ y ∈ K, γ • y = z) (linear : D.Deck → G ≃* G) (finite : (Set.range linear).Finite)
+    (affine : ∀ (γ : D.Deck) (z : G), γ • z = γ • 1 * (linear γ) z) (A : G ≃* G) (continuousA : Continuous ⇑A)
+    (continuousInv : Continuous ⇑A.symm)
+    (powers : ∀ (K : Set G), IsCompact K → ∀ (x : G), (∀ (n : ℕ), x ^ n ∈ K) → x = 1) (t : G)
+    (twist : ∀ (γ : D.Deck) (z : G), t * A (γ • z) = D.φ γ • (t * A z)) : AffineData d D
+HolomorphicExpanding.theoremA_of_realization (d : ℕ) (r : AffineRealization d) : TheoremA d
+HolomorphicExpanding.theoremA (d : ℕ) (sfg : ShubFranksGromov d) : TheoremA d
+HolomorphicExpanding.classification_of_model {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
+  [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X]
+  [IsManifold (RI d) ∞ X] {f : X → X} (D : TopModel d f) (hfC : MDiff f) (hf : Expanding d f) :
+  Nonempty (Classification d f)
+HolomorphicExpanding.Expanding.fundamentalGroup {X : Type} [TopologicalSpace X] {f : X → X} {d : ℕ} [T2Space X]
+  [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X] [IsManifold (RI d) ∞ X] (hf : Expanding d f) (x : X) :
+  Group.IsVirtuallyNilpotent (FundamentalGroup X x) ∧ IsMulTorsionFree (FundamentalGroup X x)
+HolomorphicExpanding.regularOrbit {d : ℕ} {L : Type} [Group L] [TopologicalSpace L] [T2Space L]
+  [SecondCountableTopology L] [ChartedSpace (Coord d) L] [LieGroup (RI d) ∞ L] {M : Type} [TopologicalSpace M]
+  [T2Space M] [ChartedSpace (Coord d) M] [IsManifold (RI d) ∞ M] [IsManifold (CI d) 1 M] (e : L ≃ₜ M)
+  (h : ∀ (g : L), MDiff fun x => e (g * e.symm x)) : ContMDiff (RI d) (RI d) ∞ ⇑e ∧ ContMDiff (RI d) (RI d) ∞ ⇑e.symm
+OMA.solution.{u_1} (A : Type u_1) [Group A] [Group.FG A] :
+  GromovPolynomialGrowth.HasPolynomialGrowth A ↔ Group.IsVirtuallyNilpotent A
+'HolomorphicExpanding.theoremA_of_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.classification_of_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.Expanding.fundamentalGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.regularOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed for 57 declarations.
+Proof dependency check passed for 8 results.
