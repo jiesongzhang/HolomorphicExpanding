@@ -6,7 +6,7 @@ Mathlib
 fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 
 $ lake build
-Build completed successfully (7744 jobs).
+Build completed successfully (7820 jobs).
 
 $ lake env lean Audit.lean
 def HolomorphicExpanding.TheoremA : ℕ → Prop :=
@@ -14,6 +14,100 @@ fun d =>
   ∀ (X : Type) [inst : TopologicalSpace X] [T2Space X] [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
     [inst_5 : ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X] [inst_7 : IsManifold (RI d) ∞ X] (f : X → X),
     MDiff f → Expanding d f → Nonempty (Classification d f)
+def HolomorphicExpanding.Expanding.{u_2} : (d : ℕ) →
+  {X : Type u_2} →
+    [inst : TopologicalSpace X] → [inst_1 : ChartedSpace (Coord d) X] → [IsManifold (RI d) ∞ X] → (X → X) → Prop :=
+fun d {X} [TopologicalSpace X] [ChartedSpace (Coord d) X] [IsManifold (RI d) ∞ X] f =>
+  ContMDiff (RI d) (RI d) 1 f ∧
+    ∃ m c,
+      1 < c ∧
+        ∀ (x : X) (v : TangentSpace (RI d) x),
+          c * ((m.inner x) v) v ≤ ((m.inner (f x)) ((mfderiv% f x) v)) ((mfderiv% f x) v)
+structure HolomorphicExpanding.Classification (d : ℕ) {X : Type} [TopologicalSpace X] [ChartedSpace (Coord d) X]
+  (f : X → X) : Type 1
+number of parameters: 5
+fields:
+  HolomorphicExpanding.Classification.N : Type
+  HolomorphicExpanding.Classification.topN : TopologicalSpace self.N
+  HolomorphicExpanding.Classification.t2N : T2Space self.N
+  HolomorphicExpanding.Classification.countableN : SecondCountableTopology self.N
+  HolomorphicExpanding.Classification.compactN : CompactSpace self.N
+  HolomorphicExpanding.Classification.connectedN : ConnectedSpace self.N
+  HolomorphicExpanding.Classification.chartsN : ChartedSpace (Coord d) self.N
+  HolomorphicExpanding.Classification.complexN : IsManifold (CI d) 1 self.N
+  HolomorphicExpanding.Classification.realN : IsManifold (RI d) ∞ self.N
+  HolomorphicExpanding.Classification.α : self.N → self.N
+  HolomorphicExpanding.Classification.holomorphic : MDiff self.α
+  HolomorphicExpanding.Classification.expanding : Expanding d self.α
+  HolomorphicExpanding.Classification.model : TopModel d self.α
+  HolomorphicExpanding.Classification.groupCharts : ChartedSpace (Coord d) self.model.G
+  HolomorphicExpanding.Classification.lie : LieGroup (RI d) ∞ self.model.G
+  HolomorphicExpanding.Classification.lifted : Lifted self.model
+  HolomorphicExpanding.Classification.h : X ≃ₜ self.N
+  HolomorphicExpanding.Classification.forward : MDiff ⇑self.h
+  HolomorphicExpanding.Classification.backward : MDiff ⇑self.h.symm
+  HolomorphicExpanding.Classification.conjugacy : ⇑self.h ∘ f = self.α ∘ ⇑self.h
+constructor:
+  HolomorphicExpanding.Classification.mk {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Coord d) X] {f : X → X}
+    (N : Type) [topN : TopologicalSpace N] [t2N : T2Space N] [countableN : SecondCountableTopology N]
+    [compactN : CompactSpace N] [connectedN : ConnectedSpace N] [chartsN : ChartedSpace (Coord d) N]
+    [complexN : IsManifold (CI d) 1 N] [realN : IsManifold (RI d) ∞ N] (α : N → N) (holomorphic : MDiff α)
+    (expanding : Expanding d α) (model : TopModel d α) [groupCharts : ChartedSpace (Coord d) model.G]
+    (lie : LieGroup (RI d) ∞ model.G) (lifted : Lifted model) (h : X ≃ₜ N) (forward : MDiff ⇑h)
+    (backward : MDiff ⇑h.symm) (conjugacy : ⇑h ∘ f = α ∘ ⇑h) : Classification d f
+structure HolomorphicExpanding.TopModel (d : ℕ) {X : Type} [TopologicalSpace X] (f : X → X) : Type 1
+number of parameters: 4
+fields:
+  HolomorphicExpanding.TopModel.G : Type
+  HolomorphicExpanding.TopModel.groupG : Group self.G
+  HolomorphicExpanding.TopModel.topG : TopologicalSpace self.G
+  HolomorphicExpanding.TopModel.hausdorff : T2Space self.G
+  HolomorphicExpanding.TopModel.countable : SecondCountableTopology self.G
+  HolomorphicExpanding.TopModel.topGroup : IsTopologicalGroup self.G
+  HolomorphicExpanding.TopModel.nilpotent : Group.IsNilpotent self.G
+  HolomorphicExpanding.TopModel.simplyConnected : SimplyConnectedSpace self.G
+  HolomorphicExpanding.TopModel.realLie : HasAnyLieAtlas self.G
+  HolomorphicExpanding.TopModel.q : self.G → X
+  HolomorphicExpanding.TopModel.onto : Function.Surjective self.q
+  HolomorphicExpanding.TopModel.covering : IsCoveringMap self.q
+  HolomorphicExpanding.TopModel.orbits : ∀ (x y : self.G), self.q x = self.q y → ∃ τ, IsDeck self.q τ ∧ τ x = y
+  HolomorphicExpanding.TopModel.finiteLinearParts : ∃ L,
+      L.Finite ∧ ∀ (τ : self.G ≃ₜ self.G), IsDeck self.q τ → ∃ B ∈ L, ∀ (z : self.G), τ z = τ 1 * B z
+  HolomorphicExpanding.TopModel.Γ : Subgroup self.G
+  HolomorphicExpanding.TopModel.translations : ∀ (g : self.G), g ∈ self.Γ ↔ ∀ (x : self.G), self.q (g * x) = self.q x
+  HolomorphicExpanding.TopModel.lattice : CocompactLattice self.Γ
+  HolomorphicExpanding.TopModel.A : self.G ≃* self.G
+  HolomorphicExpanding.TopModel.continuousA : Continuous ⇑self.A
+  HolomorphicExpanding.TopModel.continuousInv : Continuous ⇑self.A.symm
+  HolomorphicExpanding.TopModel.contracts : ContractsBackwards self.A
+  HolomorphicExpanding.TopModel.equivariant : ∀ (x : self.G), self.q (self.A x) = f (self.q x)
+constructor:
+  HolomorphicExpanding.TopModel.mk {d : ℕ} {X : Type} [TopologicalSpace X] {f : X → X} (G : Type) [groupG : Group G]
+    [topG : TopologicalSpace G] [hausdorff : T2Space G] [countable : SecondCountableTopology G]
+    [topGroup : IsTopologicalGroup G] [nilpotent : Group.IsNilpotent G] [simplyConnected : SimplyConnectedSpace G]
+    (realLie : HasAnyLieAtlas G) (q : G → X) (onto : Function.Surjective q) (covering : IsCoveringMap q)
+    (orbits : ∀ (x y : G), q x = q y → ∃ τ, IsDeck q τ ∧ τ x = y)
+    (finiteLinearParts : ∃ L, L.Finite ∧ ∀ (τ : G ≃ₜ G), IsDeck q τ → ∃ B ∈ L, ∀ (z : G), τ z = τ 1 * B z)
+    (Γ : Subgroup G) (translations : ∀ (g : G), g ∈ Γ ↔ ∀ (x : G), q (g * x) = q x) (lattice : CocompactLattice Γ)
+    (A : G ≃* G) (continuousA : Continuous ⇑A) (continuousInv : Continuous ⇑A.symm) (contracts : ContractsBackwards A)
+    (equivariant : ∀ (x : G), q (A x) = f (q x)) : TopModel d f
+structure HolomorphicExpanding.Lifted {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Coord d) X] {f : X → X}
+  (D : TopModel d f) [ChartedSpace (Coord d) D.G] : Prop
+number of parameters: 7
+fields:
+  HolomorphicExpanding.Lifted.complexCharts : IsManifold (CI d) 1 D.G
+  HolomorphicExpanding.Lifted.smoothCharts : IsManifold (RI d) ∞ D.G
+  HolomorphicExpanding.Lifted.quotient : HolCover d D.q
+  HolomorphicExpanding.Lifted.left : ∀ (g : D.G), MDiff fun z => g * z
+  HolomorphicExpanding.Lifted.deck : ∀ (τ : D.G ≃ₜ D.G), IsDeck D.q τ → MDiff ⇑τ
+  HolomorphicExpanding.Lifted.automorphism : MDiff ⇑D.A
+  HolomorphicExpanding.Lifted.inverse : MDiff ⇑D.A.symm
+constructor:
+  HolomorphicExpanding.Lifted.mk {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Coord d) X] {f : X → X}
+    {D : TopModel d f} [ChartedSpace (Coord d) D.G] (complexCharts : IsManifold (CI d) 1 D.G)
+    (smoothCharts : IsManifold (RI d) ∞ D.G) (quotient : HolCover d D.q) (left : ∀ (g : D.G), MDiff fun z => g * z)
+    (deck : ∀ (τ : D.G ≃ₜ D.G), IsDeck D.q τ → MDiff ⇑τ) (automorphism : MDiff ⇑D.A) (inverse : MDiff ⇑D.A.symm) :
+    Lifted D
 def HolomorphicExpanding.AffineRealization : ℕ → Prop :=
 fun d =>
   ∀ (X : Type) [inst : TopologicalSpace X] [T2Space X] [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
@@ -52,7 +146,7 @@ fields:
   HolomorphicExpanding.AffineData.countable : SecondCountableTopology self.G
   HolomorphicExpanding.AffineData.nilpotent : Group.IsNilpotent self.G
   HolomorphicExpanding.AffineData.sc : SimplyConnectedSpace self.G
-  HolomorphicExpanding.AffineData.realLie : HasLieAtlas d self.G
+  HolomorphicExpanding.AffineData.realLie : HasAnyLieAtlas self.G
   HolomorphicExpanding.AffineData.act : MulAction D.Deck self.G
   HolomorphicExpanding.AffineData.pd : ProperlyDiscontinuousSMul D.Deck self.G
   HolomorphicExpanding.AffineData.cont : ∀ (γ : D.Deck), Continuous fun z => γ • z
@@ -73,7 +167,7 @@ fields:
 constructor:
   HolomorphicExpanding.AffineData.mk {d : ℕ} {X : Type} [TopologicalSpace X] {f : X → X} {D : LiftGeometry f} (G : Type)
     [groupG : Group G] [topG : TopologicalSpace G] [t2 : T2Space G] [countable : SecondCountableTopology G]
-    [nilpotent : Group.IsNilpotent G] [sc : SimplyConnectedSpace G] (realLie : HasLieAtlas d G)
+    [nilpotent : Group.IsNilpotent G] [sc : SimplyConnectedSpace G] (realLie : HasAnyLieAtlas G)
     [act : MulAction D.Deck G] [pd : ProperlyDiscontinuousSMul D.Deck G]
     (cont : ∀ (γ : D.Deck), Continuous fun z => γ • z) (K : Set G) (compact : IsCompact K)
     (cover : ∀ (z : G), ∃ γ, ∃ y ∈ K, γ • y = z) (linear : D.Deck → G ≃* G) (finite : (Set.range linear).Finite)
@@ -81,8 +175,15 @@ constructor:
     (continuousInv : Continuous ⇑A.symm)
     (powers : ∀ (K : Set G), IsCompact K → ∀ (x : G), (∀ (n : ℕ), x ^ n ∈ K) → x = 1) (t : G)
     (twist : ∀ (γ : D.Deck) (z : G), t * A (γ • z) = D.φ γ • (t * A z)) : AffineData d D
+HolomorphicExpanding.classification {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X] [SecondCountableTopology X]
+  [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X] {f : X → X} (hf : MDiff f)
+  (he : Expanding d f) : Nonempty (Classification d f)
+HolomorphicExpanding.affineRealization (d : ℕ) : AffineRealization d
+HolomorphicExpanding.shubFranksGromov (d : ℕ) : ShubFranksGromov d
+HolomorphicExpanding.malcev_completion (M : Type) [Group M] [Group.FG M] [Group.IsNilpotent M] [IsMulTorsionFree M] :
+  Nonempty (Malcev M)
 HolomorphicExpanding.theoremA_of_realization (d : ℕ) (r : AffineRealization d) : TheoremA d
-HolomorphicExpanding.theoremA (d : ℕ) (sfg : ShubFranksGromov d) : TheoremA d
+HolomorphicExpanding.theoremA (d : ℕ) : TheoremA d
 HolomorphicExpanding.classification_of_model {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
   [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X]
   [IsManifold (RI d) ∞ X] {f : X → X} (D : TopModel d f) (hfC : MDiff f) (hf : Expanding d f) :
@@ -90,16 +191,21 @@ HolomorphicExpanding.classification_of_model {d : ℕ} {X : Type} [TopologicalSp
 HolomorphicExpanding.Expanding.fundamentalGroup {X : Type} [TopologicalSpace X] {f : X → X} {d : ℕ} [T2Space X]
   [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X] [IsManifold (RI d) ∞ X] (hf : Expanding d f) (x : X) :
   Group.IsVirtuallyNilpotent (FundamentalGroup X x) ∧ IsMulTorsionFree (FundamentalGroup X x)
-HolomorphicExpanding.regularOrbit {d : ℕ} {L : Type} [Group L] [TopologicalSpace L] [T2Space L]
-  [SecondCountableTopology L] [ChartedSpace (Coord d) L] [LieGroup (RI d) ∞ L] {M : Type} [TopologicalSpace M]
-  [T2Space M] [ChartedSpace (Coord d) M] [IsManifold (RI d) ∞ M] [IsManifold (CI d) 1 M] (e : L ≃ₜ M)
-  (h : ∀ (g : L), MDiff fun x => e (g * e.symm x)) : ContMDiff (RI d) (RI d) ∞ ⇑e ∧ ContMDiff (RI d) (RI d) ∞ ⇑e.symm
+HolomorphicExpanding.regularOrbit {d : ℕ} {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {L : Type} [Group L] [TopologicalSpace L] [T2Space L] [SecondCountableTopology L] [ChartedSpace E L]
+  [LieGroup 𝓘(ℝ, E) ∞ L] {M : Type} [TopologicalSpace M] [T2Space M] [ChartedSpace (Coord d) M] [IsManifold (RI d) ∞ M]
+  [IsManifold (CI d) 1 M] (e : L ≃ₜ M) (h : ∀ (g : L), MDiff fun x => e (g * e.symm x)) :
+  ContMDiff 𝓘(ℝ, E) (RI d) ∞ ⇑e ∧ ContMDiff (RI d) 𝓘(ℝ, E) ∞ ⇑e.symm
 OMA.solution.{u_1} (A : Type u_1) [Group A] [Group.FG A] :
   GromovPolynomialGrowth.HasPolynomialGrowth A ↔ Group.IsVirtuallyNilpotent A
-'HolomorphicExpanding.theoremA_of_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.theoremA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.shubFranksGromov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.affineRealization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HolomorphicExpanding.malcev_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HolomorphicExpanding.classification_of_model' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HolomorphicExpanding.Expanding.fundamentalGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HolomorphicExpanding.regularOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
-Axiom audit passed for 57 declarations.
-Proof dependency check passed for 8 results.
+Axiom audit passed for 91 declarations.
+Proof dependency check passed for 24 results.

@@ -17,9 +17,9 @@ namespace HolomorphicExpanding
 set_option autoImplicit false
 set_option maxHeartbeats 900000
 
-variable {d : ℕ}
+variable {d : ℕ} {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {L : Type} [Group L] [TopologicalSpace L] [T2Space L]
-  [ChartedSpace (Coord d) L] [LieGroup (RI d) ∞ L] [IsTopologicalGroup L]
+  [ChartedSpace E L] [LieGroup 𝓘(ℝ,E) ∞ L] [IsTopologicalGroup L]
   {M : Type} [TopologicalSpace M] [T2Space M]
   [ChartedSpace (Coord d) M] [IsManifold (RI d) ∞ M] [IsManifold (CI d) 1 M]
 
@@ -27,17 +27,17 @@ omit [IsTopologicalGroup L] in
 /-- A nonnegative normalized smooth kernel supported in a prescribed neighborhood. -/
 theorem smallKernel [MeasurableSpace L] [BorelSpace L]
     (μ : Measure L) [μ.IsHaarMeasure] {U : Set L} (hU : U ∈ 𝓝 (1 : L)) :
-    ∃ χ : L → ℝ, ContMDiff (RI d) 𝓘(ℝ,ℝ) ∞ χ ∧ HasCompactSupport χ ∧
-      tsupport χ ⊆ U ∧ tsupport χ ⊆ (chartAt (Coord d) (1 : L)).source ∧
+    ∃ χ : L → ℝ, ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,ℝ) ∞ χ ∧ HasCompactSupport χ ∧
+      tsupport χ ⊆ U ∧ tsupport χ ⊆ (chartAt E (1 : L)).source ∧
       (∀ g, 0 ≤ χ g) ∧ (∫ g, χ g ∂μ) = 1 := by
-  obtain ⟨b, _, hb⟩ := (SmoothBumpFunction.nhds_basis_tsupport (I := RI d) (1 : L)).mem_iff.mp hU
+  obtain ⟨b, _, hb⟩ := (SmoothBumpFunction.nhds_basis_tsupport (I := 𝓘(ℝ,E)) (1 : L)).mem_iff.mp hU
   let I := ∫ g, b g ∂μ
   have hI : 0 < I := integral_pos_of_integrable_nonneg_ne_zero b.continuous
     (b.continuous.integrable_of_hasCompactSupport b.hasCompactSupport)
     (fun _ => b.nonneg) (b.eq_one.trans_ne one_ne_zero)
   let χ : L → ℝ := fun g => I⁻¹ * b g
   have hs : tsupport χ ⊆ tsupport b := tsupport_mul_subset_right
-  have hc : ContMDiff (RI d) 𝓘(ℝ,ℝ) ∞ (fun _ : L => I⁻¹) := contMDiff_const
+  have hc : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,ℝ) ∞ (fun _ : L => I⁻¹) := contMDiff_const
   refine ⟨χ, hc.smul b.contMDiff, ?_, hs.trans hb,
     hs.trans b.tsupport_subset_chartAt_source,
     fun g => mul_nonneg (inv_nonneg.mpr hI.le) b.nonneg, ?_⟩
@@ -55,7 +55,7 @@ theorem extendChart (y : M) :
   change b z = 1 at hz
   simp only [hz, one_smul]
 
-omit [ChartedSpace (Coord d) L] [LieGroup (RI d) ∞ L] [IsTopologicalGroup L] [T2Space L]
+omit [ChartedSpace E L] [LieGroup 𝓘(ℝ,E) ∞ L] [IsTopologicalGroup L] [T2Space L]
   [T2Space M] [IsManifold (RI d) ∞ M] in
 /-- A continuous family of holomorphic maps through the identity admits a
 common coordinate ball. We choose its radius before shrinking the parameter

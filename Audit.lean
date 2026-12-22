@@ -4,7 +4,7 @@ import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
 /-!
-# Verification of the reduction of Theorem A
+# Verification of Theorem A
 
 Run `lake env lean Audit.lean` after `lake build`. The type tests track the
 mathematical inputs. The axiom audit checks the declarations used in the proof.
@@ -17,9 +17,17 @@ open scoped Manifold ContDiff
 set_option autoImplicit false
 
 #print HolomorphicExpanding.TheoremA
+#print HolomorphicExpanding.Expanding
+#print HolomorphicExpanding.Classification
+#print HolomorphicExpanding.TopModel
+#print HolomorphicExpanding.Lifted
 #print HolomorphicExpanding.AffineRealization
 #print HolomorphicExpanding.LiftGeometry.DeckFacts
 #print HolomorphicExpanding.AffineData
+#check HolomorphicExpanding.classification
+#check HolomorphicExpanding.affineRealization
+#check HolomorphicExpanding.shubFranksGromov
+#check HolomorphicExpanding.malcev_completion
 #check HolomorphicExpanding.theoremA_of_realization
 #check HolomorphicExpanding.theoremA
 #check HolomorphicExpanding.classification_of_model
@@ -28,7 +36,17 @@ set_option autoImplicit false
 #check OMA.solution
 
 example (d : ℕ) : AffineRealization d → TheoremA d := theoremA_of_realization d
-example (d : ℕ) : ShubFranksGromov d → TheoremA d := theoremA d
+example (d : ℕ) : ShubFranksGromov d → TheoremA d := theoremA_of_sfg d
+example (d : ℕ) : AffineRealization d := affineRealization d
+example (d : ℕ) : ShubFranksGromov d := shubFranksGromov d
+example : ∀ d : ℕ, TheoremA d := theoremA
+
+-- Spell out the hypotheses independently of the abbreviation TheoremA.
+example {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X] [SecondCountableTopology X]
+    [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X]
+    [IsManifold (CI d) 1 X] [IsManifold (RI d) ∞ X] {f : X → X}
+    (hf : MDifferentiable (CI d) (CI d) f) (he : Expanding d f) :
+    Nonempty (Classification d f) := theoremA d X f hf he
 
 example {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
     [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
@@ -61,7 +79,11 @@ theorem translations {d : ℕ} {X : Type}
 
 end HolomorphicExpanding.Audit
 
-#print axioms HolomorphicExpanding.theoremA_of_realization
+#print axioms HolomorphicExpanding.theoremA
+#print axioms HolomorphicExpanding.classification
+#print axioms HolomorphicExpanding.shubFranksGromov
+#print axioms HolomorphicExpanding.affineRealization
+#print axioms HolomorphicExpanding.malcev_completion
 #print axioms HolomorphicExpanding.classification_of_model
 #print axioms HolomorphicExpanding.Expanding.fundamentalGroup
 #print axioms HolomorphicExpanding.regularOrbit
@@ -71,6 +93,40 @@ end HolomorphicExpanding.Audit
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let targets := [
+    ``HolomorphicExpanding.classification,
+    ``HolomorphicExpanding.complex_real_manifold,
+    ``HolomorphicExpanding.Classification.compatibleDimension,
+    ``HolomorphicExpanding.shubFranksGromov,
+    ``HolomorphicExpanding.affineRealization,
+    ``HolomorphicExpanding.LiftGeometry.realize,
+    ``HolomorphicExpanding.Malcev.conjugation,
+    ``HolomorphicExpanding.Malcev.intertwine,
+    ``HolomorphicExpanding.malcev_completion,
+    ``HolomorphicExpanding.affineExtension,
+    ``HolomorphicExpanding.FiniteSplitting.trivialize,
+    ``HolomorphicExpanding.FiniteSplitting.oneCoboundary,
+    ``HolomorphicExpanding.finiteIndex_restricted,
+    ``HolomorphicExpanding.proper_of_finiteIndex_translations,
+    ``HolomorphicExpanding.nilpotent_cyclic_induction,
+    ``HolomorphicExpanding.nilpotent_integer_quotient,
+    ``HolomorphicExpanding.nilpotent_subgroup_fg,
+    ``HolomorphicExpanding.exists_hall_coordinates,
+    ``HolomorphicExpanding.Hall.conjIterate,
+    ``HolomorphicExpanding.Hall.zpow,
+    ``HolomorphicExpanding.Hall.map,
+    ``HolomorphicExpanding.IPol.accum,
+    ``HolomorphicExpanding.Pol.extInt,
+    ``HolomorphicExpanding.Hall.realize,
+    ``HolomorphicExpanding.HallReal.lattice_embedding,
+    ``HolomorphicExpanding.HallReal.lie_atlas,
+    ``HolomorphicExpanding.HallReal.Power.roots,
+    ``HolomorphicExpanding.HallReal.Power.powers,
+    ``HolomorphicExpanding.HallReal.unique,
+    ``HolomorphicExpanding.HallReal.automorphism,
+    ``HolomorphicExpanding.hall_real_properties,
+    ``HolomorphicExpanding.regularTranslationsAny,
+    ``HolomorphicExpanding.inverse_smooth_somewhere_of_homeomorph,
+    ``HolomorphicExpanding.orbit_finrank,
     ``OMA.solution,
     ``TauCeti.UniversalCover.isCoveringMap,
     ``TauCeti.UniversalCover.simplyConnectedSpace,
@@ -147,8 +203,24 @@ private partial def proofDependencies (env : Lean.Environment) (n : Lean.Name)
   return result
 
 run_cmd do
-  let deps := proofDependencies (← Lean.getEnv) ``HolomorphicExpanding.theoremA_of_realization {}
+  let deps := proofDependencies (← Lean.getEnv) ``HolomorphicExpanding.theoremA {}
   let required := [
+    ``HolomorphicExpanding.shubFranksGromov,
+    ``HolomorphicExpanding.affineRealization,
+    ``HolomorphicExpanding.LiftGeometry.realize,
+    ``HolomorphicExpanding.malcev_completion,
+    ``HolomorphicExpanding.exists_hall_coordinates,
+    ``HolomorphicExpanding.Hall.conjIterate,
+    ``HolomorphicExpanding.Hall.realize,
+    ``HolomorphicExpanding.HallReal.lie_atlas,
+    ``HolomorphicExpanding.HallReal.automorphism,
+    ``HolomorphicExpanding.HallReal.unique,
+    ``HolomorphicExpanding.affineExtension,
+    ``HolomorphicExpanding.FiniteSplitting.trivialize,
+    ``HolomorphicExpanding.FiniteSplitting.oneCoboundary,
+    ``HolomorphicExpanding.proper_of_finiteIndex_translations,
+    ``HolomorphicExpanding.regularTranslationsAny,
+    ``HolomorphicExpanding.inverse_smooth_somewhere_of_homeomorph,
     ``OMA.solution,
     ``HolomorphicExpanding.existsUniversalCover,
     ``HolomorphicExpanding.Expanding.onUniversalCover,
