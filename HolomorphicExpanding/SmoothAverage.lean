@@ -21,17 +21,20 @@ namespace HolomorphicExpanding
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
-variable {d : ℕ}
+variable {d : ℕ} {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
+omit [FiniteDimensional ℝ E] in
 private theorem smoothIntegralGraph
     {L : Type} [TopologicalSpace L] [T2Space L] [MeasurableSpace L] [BorelSpace L]
     (μ : Measure L) [IsFiniteMeasureOnCompacts μ]
     {K : Set L} (hK : IsCompact K)
-    {p : L → Coord d × Coord d} (hp : ContinuousOn p K)
-    {u : Set (Coord d)} (hu : IsOpen u)
-    {C : Coord d → Coord d × Coord d → Coord d}
+    {p : L → E × Coord d} (hp : ContinuousOn p K)
+    {u : Set E} (hu : IsOpen u)
+    {C : E → E × Coord d → Coord d}
     (hC : ContDiffOn ℝ ∞ C.uncurry (u ×ˢ (p '' K))) :
     ContDiffOn ℝ ∞ (fun x ↦ ∫ g in K, C x (p g) ∂μ) u := by
+  let : MeasurableSpace (E × Coord d) := borel _
+  let : BorelSpace (E × Coord d) := ⟨rfl⟩
   let ν := (μ.restrict K).map p
   have hQ := hK.image_of_continuousOn hp
   have hm : AEMeasurable p (μ.restrict K) := hp.aemeasurable hK.measurableSet
@@ -54,18 +57,19 @@ private theorem smoothIntegralGraph
   exact (integral_map hm hm').symm
 
 variable {L : Type} [Group L] [TopologicalSpace L] [T2Space L]
-    [ChartedSpace (Coord d) L] [LieGroup (RI d) ∞ L]
+    [ChartedSpace E L] [LieGroup 𝓘(ℝ,E) ∞ L]
     [IsTopologicalGroup L] [MeasurableSpace L] [BorelSpace L]
 
 /-- Convolution with a smooth kernel supported within the identity chart smooths
 a continuous vector-valued function at the identity. Only left invariance is used. -/
 theorem smoothAverage_one (μ : Measure L) [μ.IsHaarMeasure]
-    {χ : L → ℝ} (hχ : ContMDiff (RI d) 𝓘(ℝ, ℝ) ∞ χ)
-    (hc : HasCompactSupport χ) (hs : tsupport χ ⊆ (chartAt (Coord d) (1 : L)).source)
+    {χ : L → ℝ} (hχ : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ, ℝ) ∞ χ)
+    (hc : HasCompactSupport χ) (hs : tsupport χ ⊆ (chartAt E (1 : L)).source)
     {F : L → Coord d} (hF : Continuous F) :
-    ContMDiffAt (RI d) (RI d) ∞ (fun t ↦ ∫ g, χ g • F (g⁻¹ * t) ∂μ) (1 : L) := by
-  let a := chartAt (Coord d) (1 : L)
-  have : LocallyCompactSpace L := ChartedSpace.locallyCompactSpace (Coord d) L
+    ContMDiffAt 𝓘(ℝ,E) (RI d) ∞ (fun t ↦ ∫ g, χ g • F (g⁻¹ * t) ∂μ) (1 : L) := by
+  let a := chartAt E (1 : L)
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : LocallyCompactSpace L := ChartedSpace.locallyCompactSpace E L
   obtain ⟨K, hK, hK₁, hK₂⟩ := exists_compact_between hc a.open_source hs
   let s := {q : L × L | q.1⁻¹ * q.2 ∈ interior K}
   have ho : IsOpen s := isOpen_interior.preimage (continuous_fst.inv.mul continuous_snd)
@@ -76,32 +80,32 @@ theorem smoothAverage_one (μ : Measure L) [μ.IsHaarMeasure]
     simpa only [ht, inv_one, one_mul] using hK₁ hg
   obtain ⟨U, V, hU, _, h1, hV, hUV⟩ :=
     generalized_tube_lemma isCompact_singleton hc ho hsub
-  let p : L → Coord d × Coord d := fun g ↦ (a g, F g⁻¹)
+  let p : L → E × Coord d := fun g ↦ (a g, F g⁻¹)
   have hp : ContinuousOn p K :=
     (a.continuousOn.mono hK₂).prodMk (hF.comp continuous_inv).continuousOn
-  let C : Coord d → Coord d × Coord d → Coord d :=
+  let C : E → E × Coord d → Coord d :=
     fun x y ↦ χ (a.symm x * a.symm y.1) • y.2
   have hc' : ContDiffOn ℝ ∞ C.uncurry (a.target ×ˢ (p '' K)) := by
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     have hy' : y.1 ∈ a.target := by
       obtain ⟨g, hg, rfl⟩ := hy
       exact a.map_source (hK₂ hg)
-    have hinv : ContMDiffOn (RI d) (RI d) ∞ a.symm a.target :=
+    have hinv : ContMDiffOn 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ a.symm a.target :=
       contMDiffOn_chart_symm
     have hx' := hinv.contMDiffAt (a.open_target.mem_nhds hx)
     have hy'' := hinv.contMDiffAt (a.open_target.mem_nhds hy')
-    have ht₁ : ContMDiffAt 𝓘(ℝ, Coord d × Coord d × Coord d) (RI d) ∞
+    have ht₁ : ContMDiffAt 𝓘(ℝ, E × E × Coord d) 𝓘(ℝ,E) ∞
         (fun w ↦ a.symm w.1) (x, y) :=
       hx'.comp _ (contMDiffAt_iff_contDiffAt.mpr contDiffAt_fst)
-    have ht₂ : ContMDiffAt 𝓘(ℝ, Coord d × Coord d × Coord d) (RI d) ∞
+    have ht₂ : ContMDiffAt 𝓘(ℝ, E × E × Coord d) 𝓘(ℝ,E) ∞
         (fun w ↦ a.symm w.2.1) (x, y) :=
-      hy''.comp (x, y) (f := fun w : Coord d × Coord d × Coord d => w.2.1)
+      hy''.comp (x, y) (f := fun w : E × E × Coord d => w.2.1)
         (contMDiffAt_iff_contDiffAt.mpr contDiffAt_snd.fst)
     have ht : ContDiffAt ℝ ∞
-        (fun w : Coord d × Coord d × Coord d ↦ χ (a.symm w.1 * a.symm w.2.1)) (x, y) :=
+        (fun w : E × E × Coord d ↦ χ (a.symm w.1 * a.symm w.2.1)) (x, y) :=
       contMDiffAt_iff_contDiffAt.mp ((hχ _).comp _ (ht₁.mul ht₂))
     exact (ht.smul contDiffAt_snd.snd).contDiffWithinAt
-  have ha : ContMDiffAt (RI d) (RI d) ∞ a (1 : L) :=
+  have ha : ContMDiffAt 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ a (1 : L) :=
     contMDiffOn_chart.contMDiffAt (a.open_source.mem_nhds (mem_chart_source _ _))
   have hf := (smoothIntegralGraph μ hK hp a.open_target hc').contDiffAt
     (a.open_target.mem_nhds (mem_chart_target _ _))

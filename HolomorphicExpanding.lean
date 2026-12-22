@@ -2,14 +2,15 @@ import HolomorphicExpanding.Classification
 import HolomorphicExpanding.ExpandingGroup
 import HolomorphicExpanding.ShubConjugacy
 import HolomorphicExpanding.MalcevPowers
+import HolomorphicExpanding.MalcevAction
+import HolomorphicExpanding.RealAtlas
 
 /-!
 # Holomorphic expanding maps
 
-Theorem A is proved from one explicit affine realization statement.
-See `Expanding.fundamentalGroup` for the unconditional conclusion about
-the fundamental group and `classification_of_model` for the independent
-complex-analytic result. The remaining argument is displayed here.
+The proof constructs the affine model from the expanding lift and the
+real completion of an invariant nilpotent subgroup. The complex structure
+and the final real Lie atlas are recovered from the orbit map.
 -/
 
 noncomputable section
@@ -17,10 +18,8 @@ open scoped Manifold ContDiff
 namespace HolomorphicExpanding
 set_option autoImplicit false
 
-/-- Remaining input. Realize the actual deck group and its endomorphism
-on a simply connected nilpotent real Lie group of dimension 2d. The
-affine lift may have a translation part. Its expansion, a comparison map,
-a conjugacy, the covering projection and the lattice are all derived. -/
+/-- The affine realization step for the actual deck endomorphism.
+The real dimension is recovered later from the smooth orbit map. -/
 def AffineRealization (d : ℕ) : Prop :=
   ∀ (X : Type) [TopologicalSpace X] [T2Space X] [SecondCountableTopology X]
     [CompactSpace X] [ConnectedSpace X] [ChartedSpace (Coord d) X]
@@ -45,9 +44,33 @@ theorem shubFranksGromov_of_realization (d : ℕ) (r : AffineRealization d) :
   obtain ⟨R⟩ := r X f hf D D.deckFacts
   exact ⟨R.model⟩
 
-/-- The main reduction. The only external argument is affine realization. -/
+/-- The abstract reduction, useful for alternative constructions. -/
 theorem theoremA_of_realization (d : ℕ) (r : AffineRealization d) : TheoremA d :=
-  theoremA d (shubFranksGromov_of_realization d r)
+  theoremA_of_sfg d (shubFranksGromov_of_realization d r)
+
+/-- The algebraic step, with no outside realization hypothesis. -/
+theorem affineRealization (d : ℕ) : AffineRealization d := by
+  intro X _ _ _ _ _ _ _ f _ D h
+  exact D.realize h d
+
+/-- The normalized topological model of an expanding map. -/
+theorem shubFranksGromov (d : ℕ) : ShubFranksGromov d :=
+  shubFranksGromov_of_realization d (affineRealization d)
+
+/-- Theorem A of Jiesong Zhang, *Holomorphic expanding maps*. -/
+theorem theoremA (d : ℕ) : TheoremA d :=
+  theoremA_of_sfg d (shubFranksGromov d)
+
+/-- A direct formulation that obtains the underlying real smooth structure
+from the complex atlas. Expansion refers to this same atlas. -/
+theorem classification {d : ℕ} {X : Type} [TopologicalSpace X] [T2Space X]
+    [SecondCountableTopology X] [CompactSpace X] [ConnectedSpace X]
+    [ChartedSpace (Coord d) X] [IsManifold (CI d) 1 X] {f : X → X}
+    (hf : MDifferentiable (CI d) (CI d) f)
+    (he : letI : IsManifold (RI d) ∞ X := complex_real_manifold
+          Expanding d f) : Nonempty (Classification d f) := by
+  let : IsManifold (RI d) ∞ X := complex_real_manifold
+  exact theoremA d X f hf he
 
 end HolomorphicExpanding
 end

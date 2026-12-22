@@ -45,17 +45,26 @@ theorem classification_of_model {d : ℕ}
   have hl : Lifted P := P.upgrade hα hx
   let := hl.complexCharts
   let := hl.smoothCharts
-  have hlie := regularTranslations P.realLie hl.left
+  have hlie := regularTranslationsAny P.realLie hl.left
   exact ⟨{ N := D.OrbitSpace, α := D.quotientMap, holomorphic := hα, expanding := hx,
            model := P, lie := hlie, lifted := hl, h := e.symm, forward := hi,
            backward := he, conjugacy := hconj }⟩
 
 /-! The original real classification suffices on its own. -/
-theorem theoremA (d : ℕ) (sfg : ShubFranksGromov d) :
+theorem theoremA_of_sfg (d : ℕ) (sfg : ShubFranksGromov d) :
     TheoremA d := by
   intro X _ _ _ _ _ _ _ _ f hfC hf
   obtain ⟨D⟩ := sfg X f hf
   exact classification_of_model D hfC hf
+
+/-- The final atlas is modeled on the real space underlying ℂ^d, even though
+the auxiliary real Lie group was constructed without a dimension hypothesis. -/
+theorem Classification.compatibleDimension {d : ℕ} {X : Type} [TopologicalSpace X]
+    [ChartedSpace (Coord d) X] {f : X → X} (c : Classification d f) :
+    letI := c.topN
+    HasLieAtlas d c.model.G := by
+  let := c.topN
+  exact ⟨c.groupCharts, c.lie⟩
 
 end HolomorphicExpanding
 end

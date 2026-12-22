@@ -1,3 +1,4 @@
+import HolomorphicExpanding.AnyLieAtlas
 import HolomorphicExpanding.Weierstrass
 import HolomorphicExpanding.BaseCoords
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
@@ -411,7 +412,7 @@ structure TopModel (d : ℕ) {X : Type} [TopologicalSpace X] (f : X → X) where
   [topGroup : IsTopologicalGroup G]
   [nilpotent : Group.IsNilpotent G]
   [simplyConnected : SimplyConnectedSpace G]
-  realLie : HasLieAtlas d G
+  realLie : HasAnyLieAtlas G
   q : G → X
   onto : Surjective q
   covering : IsCoveringMap q

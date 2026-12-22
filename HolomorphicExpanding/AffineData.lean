@@ -25,7 +25,7 @@ structure AffineData (d : ℕ) {X : Type} [TopologicalSpace X]
   [countable : SecondCountableTopology G]
   [nilpotent : Group.IsNilpotent G]
   [sc : SimplyConnectedSpace G]
-  realLie : HasLieAtlas d G
+  realLie : HasAnyLieAtlas G
   [act : MulAction D.Deck G]
   [pd : ProperlyDiscontinuousSMul D.Deck G]
   cont : ∀ γ : D.Deck, Continuous (fun z : G => γ • z)
@@ -55,8 +55,7 @@ def homeo : R.G ≃ₜ R.G :=
 
 /-- The real atlas gives local compactness and continuity of the group operations. -/
 theorem topologicalGroup : IsTopologicalGroup R.G := by
-  obtain ⟨a,h⟩ := R.realLie
-  exact topologicalGroup_of_lieGroup (RI d) ∞
+  exact R.realLie.topological
 
 /-- The affine map may have a nonzero translation part. -/
 def T : R.G ≃ₜ R.G := by

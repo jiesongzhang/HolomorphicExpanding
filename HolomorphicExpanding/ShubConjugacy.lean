@@ -25,9 +25,7 @@ variable {d : ℕ} {X : Type} [TopologicalSpace X] {f : X → X}
 theorem conjugacy :
     ∃ H : R.G ≃ₜ D.Y, (∀ z, H (R.T z) = D.F (H z)) ∧
       (∀ (γ : D.Deck) z, H (γ • z) = γ • H z) := by
-  have : LocallyCompactSpace R.G := by
-    obtain ⟨a,_⟩ := R.realLie
-    exact ChartedSpace.locallyCompactSpace (Coord d) R.G
+  have : LocallyCompactSpace R.G := R.realLie.locallyCompact
   have hT : ∀ (γ : D.Deck) z, R.T (γ • z) = D.φ γ • R.T z := R.twist
   obtain ⟨H,hH,he,ha⟩ := shubSemiconjOfAction R.T R.T.continuous D.F D.contracting
     R.cont D.iso R.K R.compact R.cover D.φ hT D.twist
